@@ -1,0 +1,20 @@
+{
+  "name": "insurechain-claims-cc",
+  "version": "1.0.0",
+  "description": "InsureChain Cross-Insurer Anti-Fraud & Collaborative Claims Chaincode (Hyperledger Fabric 2.5)",
+  "main": "index.js",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "fabric-chaincode-node start",
+    "test": "node --test test/*.test.js"
+  },
+  "license": "Apache-2.0",
+  "dependencies": {
+    "fabric-contract-api": "~2.5",
+    "fabric-shim": "~2.5",
+    "json-stringify-deterministic": "^1.0.0",
+    "sort-keys-recursive": "^2.1.0"
+  }
+}
