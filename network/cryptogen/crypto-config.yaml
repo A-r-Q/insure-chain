@@ -1,0 +1,58 @@
+# InsureChain 4-Organization + 1-Orderer Cryptogen Topology
+# Matches doc/规范/架构.md (v1.1)
+
+OrdererOrgs:
+  - Name: Orderer
+    Domain: insurechain.com
+    EnableNodeOUs: true
+    Specs:
+      - Hostname: orderer
+        SANS:
+          - orderer.insurechain.com
+          - localhost
+          - 127.0.0.1
+
+PeerOrgs:
+  - Name: Hospital
+    Domain: hospital.insurechain.com
+    EnableNodeOUs: true
+    Template:
+      Count: 1
+      SANS:
+        - localhost
+        - 127.0.0.1
+    Users:
+      Count: 1
+
+  - Name: InsurerA
+    Domain: insurera.insurechain.com
+    EnableNodeOUs: true
+    Template:
+      Count: 1
+      SANS:
+        - localhost
+        - 127.0.0.1
+    Users:
+      Count: 1
+
+  - Name: InsurerB
+    Domain: insurerb.insurechain.com
+    EnableNodeOUs: true
+    Template:
+      Count: 1
+      SANS:
+        - localhost
+        - 127.0.0.1
+    Users:
+      Count: 1
+
+  - Name: Regulator
+    Domain: regulator.insurechain.com
+    EnableNodeOUs: true
+    Template:
+      Count: 1
+      SANS:
+        - localhost
+        - 127.0.0.1
+    Users:
+      Count: 1

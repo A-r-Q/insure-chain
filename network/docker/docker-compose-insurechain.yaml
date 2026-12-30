@@ -1,0 +1,240 @@
+# InsureChain 4-Org + 1-Orderer Docker Compose (Fabric 2.5.12)
+# Matches doc/规范/架构.md (v1.1)
+
+volumes:
+  orderer.insurechain.com:
+  peer0.hospital.insurechain.com:
+  peer0.insurera.insurechain.com:
+  peer0.insurerb.insurechain.com:
+  peer0.regulator.insurechain.com:
+
+networks:
+  insurechain:
+    name: insurechain_net
+
+services:
+  orderer.insurechain.com:
+    container_name: orderer.insurechain.com
+    image: hyperledger/fabric-orderer:2.5.12
+    restart: unless-stopped
+    labels:
+      service: insurechain-fabric
+    environment:
+      - FABRIC_LOGGING_SPEC=INFO
+      - ORDERER_GENERAL_LISTENADDRESS=0.0.0.0
+      - ORDERER_GENERAL_LISTENPORT=7050
+      - ORDERER_GENERAL_LOCALMSPID=OrdererMSP
+      - ORDERER_GENERAL_LOCALMSPDIR=/var/hyperledger/orderer/msp
+      - ORDERER_GENERAL_TLS_ENABLED=true
+      - ORDERER_GENERAL_TLS_PRIVATEKEY=/var/hyperledger/orderer/tls/server.key
+      - ORDERER_GENERAL_TLS_CERTIFICATE=/var/hyperledger/orderer/tls/server.crt
+      - ORDERER_GENERAL_TLS_ROOTCAS=[/var/hyperledger/orderer/tls/ca.crt]
+      - ORDERER_GENERAL_CLUSTER_CLIENTCERTIFICATE=/var/hyperledger/orderer/tls/server.crt
+      - ORDERER_GENERAL_CLUSTER_CLIENTPRIVATEKEY=/var/hyperledger/orderer/tls/server.key
+      - ORDERER_GENERAL_CLUSTER_ROOTCAS=[/var/hyperledger/orderer/tls/ca.crt]
+      - ORDERER_GENERAL_BOOTSTRAPMETHOD=none
+      - ORDERER_CHANNELPARTICIPATION_ENABLED=true
+      - ORDERER_ADMIN_TLS_ENABLED=true
+      - ORDERER_ADMIN_TLS_CERTIFICATE=/var/hyperledger/orderer/tls/server.crt
+      - ORDERER_ADMIN_TLS_PRIVATEKEY=/var/hyperledger/orderer/tls/server.key
+      - ORDERER_ADMIN_TLS_ROOTCAS=[/var/hyperledger/orderer/tls/ca.crt]
+      - ORDERER_ADMIN_TLS_CLIENTROOTCAS=[/var/hyperledger/orderer/tls/ca.crt]
+      - ORDERER_ADMIN_LISTENADDRESS=0.0.0.0:7053
+      - ORDERER_OPERATIONS_LISTENADDRESS=0.0.0.0:9443
+      - ORDERER_METRICS_PROVIDER=prometheus
+    working_dir: /root
+    command: orderer
+    volumes:
+      - ../organizations/ordererOrganizations/insurechain.com/orderers/orderer.insurechain.com/msp:/var/hyperledger/orderer/msp
+      - ../organizations/ordererOrganizations/insurechain.com/orderers/orderer.insurechain.com/tls:/var/hyperledger/orderer/tls
+      - orderer.insurechain.com:/var/hyperledger/production/orderer
+    ports:
+      - "7050:7050"
+      - "7053:7053"
+      - "9443:9443"
+    networks:
+      - insurechain
+
+  peer0.hospital.insurechain.com:
+    container_name: peer0.hospital.insurechain.com
+    image: hyperledger/fabric-peer:2.5.12
+    restart: unless-stopped
+    labels:
+      service: insurechain-fabric
+    environment:
+      - FABRIC_CFG_PATH=/etc/hyperledger/peercfg
+      - FABRIC_LOGGING_SPEC=INFO
+      - CORE_VM_ENDPOINT=unix:///host/var/run/docker.sock
+      - CORE_VM_DOCKER_HOSTCONFIG_NETWORKMODE=insurechain_net
+      - CORE_PEER_TLS_ENABLED=true
+      - CORE_PEER_PROFILE_ENABLED=false
+      - CORE_PEER_TLS_CERT_FILE=/etc/hyperledger/fabric/tls/server.crt
+      - CORE_PEER_TLS_KEY_FILE=/etc/hyperledger/fabric/tls/server.key
+      - CORE_PEER_TLS_ROOTCERT_FILE=/etc/hyperledger/fabric/tls/ca.crt
+      - CORE_PEER_ID=peer0.hospital.insurechain.com
+      - CORE_PEER_ADDRESS=peer0.hospital.insurechain.com:7051
+      - CORE_PEER_LISTENADDRESS=0.0.0.0:7051
+      - CORE_PEER_CHAINCODEADDRESS=peer0.hospital.insurechain.com:7052
+      - CORE_PEER_CHAINCODELISTENADDRESS=0.0.0.0:7052
+      - CORE_PEER_GOSSIP_USELEADERELECTION=false
+      - CORE_PEER_GOSSIP_ORGLEADER=true
+      - CORE_PEER_GOSSIP_BOOTSTRAP=peer0.hospital.insurechain.com:7051
+      - CORE_PEER_GOSSIP_EXTERNALENDPOINT=peer0.hospital.insurechain.com:7051
+      - CORE_PEER_GOSSIP_PUBLISHSTATEINFOINTERVAL=1s
+      - CORE_PEER_GOSSIP_RECONNECTINTERVAL=2s
+      - CORE_PEER_LOCALMSPID=HospitalMSP
+      - CORE_PEER_MSPCONFIGPATH=/etc/hyperledger/fabric/msp
+      - CORE_PEER_GATEWAY_ENABLED=true
+      - CORE_OPERATIONS_LISTENADDRESS=0.0.0.0:9444
+      - CORE_METRICS_PROVIDER=prometheus
+      - CORE_CHAINCODE_EXECUTETIMEOUT=300s
+    volumes:
+      - ../peercfg:/etc/hyperledger/peercfg
+      - ${DOCKER_SOCK:-/var/run/docker.sock}:/host/var/run/docker.sock
+      - ../organizations/peerOrganizations/hospital.insurechain.com/peers/peer0.hospital.insurechain.com:/etc/hyperledger/fabric
+      - peer0.hospital.insurechain.com:/var/hyperledger/production
+    working_dir: /root
+    command: peer node start
+    ports:
+      - "7051:7051"
+      - "9444:9444"
+    networks:
+      - insurechain
+
+  peer0.insurera.insurechain.com:
+    container_name: peer0.insurera.insurechain.com
+    image: hyperledger/fabric-peer:2.5.12
+    restart: unless-stopped
+    labels:
+      service: insurechain-fabric
+    environment:
+      - FABRIC_CFG_PATH=/etc/hyperledger/peercfg
+      - FABRIC_LOGGING_SPEC=INFO
+      - CORE_VM_ENDPOINT=unix:///host/var/run/docker.sock
+      - CORE_VM_DOCKER_HOSTCONFIG_NETWORKMODE=insurechain_net
+      - CORE_PEER_TLS_ENABLED=true
+      - CORE_PEER_PROFILE_ENABLED=false
+      - CORE_PEER_TLS_CERT_FILE=/etc/hyperledger/fabric/tls/server.crt
+      - CORE_PEER_TLS_KEY_FILE=/etc/hyperledger/fabric/tls/server.key
+      - CORE_PEER_TLS_ROOTCERT_FILE=/etc/hyperledger/fabric/tls/ca.crt
+      - CORE_PEER_ID=peer0.insurera.insurechain.com
+      - CORE_PEER_ADDRESS=peer0.insurera.insurechain.com:8051
+      - CORE_PEER_LISTENADDRESS=0.0.0.0:8051
+      - CORE_PEER_CHAINCODEADDRESS=peer0.insurera.insurechain.com:8052
+      - CORE_PEER_CHAINCODELISTENADDRESS=0.0.0.0:8052
+      - CORE_PEER_GOSSIP_USELEADERELECTION=false
+      - CORE_PEER_GOSSIP_ORGLEADER=true
+      - CORE_PEER_GOSSIP_BOOTSTRAP=peer0.insurera.insurechain.com:8051
+      - CORE_PEER_GOSSIP_EXTERNALENDPOINT=peer0.insurera.insurechain.com:8051
+      - CORE_PEER_GOSSIP_PUBLISHSTATEINFOINTERVAL=1s
+      - CORE_PEER_GOSSIP_RECONNECTINTERVAL=2s
+      - CORE_PEER_LOCALMSPID=InsurerAMSP
+      - CORE_PEER_MSPCONFIGPATH=/etc/hyperledger/fabric/msp
+      - CORE_PEER_GATEWAY_ENABLED=true
+      - CORE_OPERATIONS_LISTENADDRESS=0.0.0.0:9445
+      - CORE_METRICS_PROVIDER=prometheus
+      - CORE_CHAINCODE_EXECUTETIMEOUT=300s
+    volumes:
+      - ../peercfg:/etc/hyperledger/peercfg
+      - ${DOCKER_SOCK:-/var/run/docker.sock}:/host/var/run/docker.sock
+      - ../organizations/peerOrganizations/insurera.insurechain.com/peers/peer0.insurera.insurechain.com:/etc/hyperledger/fabric
+      - peer0.insurera.insurechain.com:/var/hyperledger/production
+    working_dir: /root
+    command: peer node start
+    ports:
+      - "8051:8051"
+      - "9445:9445"
+    networks:
+      - insurechain
+
+  peer0.insurerb.insurechain.com:
+    container_name: peer0.insurerb.insurechain.com
+    image: hyperledger/fabric-peer:2.5.12
+    restart: unless-stopped
+    labels:
+      service: insurechain-fabric
+    environment:
+      - FABRIC_CFG_PATH=/etc/hyperledger/peercfg
+      - FABRIC_LOGGING_SPEC=INFO
+      - CORE_VM_ENDPOINT=unix:///host/var/run/docker.sock
+      - CORE_VM_DOCKER_HOSTCONFIG_NETWORKMODE=insurechain_net
+      - CORE_PEER_TLS_ENABLED=true
+      - CORE_PEER_PROFILE_ENABLED=false
+      - CORE_PEER_TLS_CERT_FILE=/etc/hyperledger/fabric/tls/server.crt
+      - CORE_PEER_TLS_KEY_FILE=/etc/hyperledger/fabric/tls/server.key
+      - CORE_PEER_TLS_ROOTCERT_FILE=/etc/hyperledger/fabric/tls/ca.crt
+      - CORE_PEER_ID=peer0.insurerb.insurechain.com
+      - CORE_PEER_ADDRESS=peer0.insurerb.insurechain.com:9051
+      - CORE_PEER_LISTENADDRESS=0.0.0.0:9051
+      - CORE_PEER_CHAINCODEADDRESS=peer0.insurerb.insurechain.com:9052
+      - CORE_PEER_CHAINCODELISTENADDRESS=0.0.0.0:9052
+      - CORE_PEER_GOSSIP_USELEADERELECTION=false
+      - CORE_PEER_GOSSIP_ORGLEADER=true
+      - CORE_PEER_GOSSIP_BOOTSTRAP=peer0.insurerb.insurechain.com:9051
+      - CORE_PEER_GOSSIP_EXTERNALENDPOINT=peer0.insurerb.insurechain.com:9051
+      - CORE_PEER_GOSSIP_PUBLISHSTATEINFOINTERVAL=1s
+      - CORE_PEER_GOSSIP_RECONNECTINTERVAL=2s
+      - CORE_PEER_LOCALMSPID=InsurerBMSP
+      - CORE_PEER_MSPCONFIGPATH=/etc/hyperledger/fabric/msp
+      - CORE_PEER_GATEWAY_ENABLED=true
+      - CORE_OPERATIONS_LISTENADDRESS=0.0.0.0:9446
+      - CORE_METRICS_PROVIDER=prometheus
+      - CORE_CHAINCODE_EXECUTETIMEOUT=300s
+    volumes:
+      - ../peercfg:/etc/hyperledger/peercfg
+      - ${DOCKER_SOCK:-/var/run/docker.sock}:/host/var/run/docker.sock
+      - ../organizations/peerOrganizations/insurerb.insurechain.com/peers/peer0.insurerb.insurechain.com:/etc/hyperledger/fabric
+      - peer0.insurerb.insurechain.com:/var/hyperledger/production
+    working_dir: /root
+    command: peer node start
+    ports:
+      - "9051:9051"
+      - "9446:9446"
+    networks:
+      - insurechain
+
+  peer0.regulator.insurechain.com:
+    container_name: peer0.regulator.insurechain.com
+    image: hyperledger/fabric-peer:2.5.12
+    restart: unless-stopped
+    labels:
+      service: insurechain-fabric
+    environment:
+      - FABRIC_CFG_PATH=/etc/hyperledger/peercfg
+      - FABRIC_LOGGING_SPEC=INFO
+      - CORE_VM_ENDPOINT=unix:///host/var/run/docker.sock
+      - CORE_VM_DOCKER_HOSTCONFIG_NETWORKMODE=insurechain_net
+      - CORE_PEER_TLS_ENABLED=true
+      - CORE_PEER_PROFILE_ENABLED=false
+      - CORE_PEER_TLS_CERT_FILE=/etc/hyperledger/fabric/tls/server.crt
+      - CORE_PEER_TLS_KEY_FILE=/etc/hyperledger/fabric/tls/server.key
+      - CORE_PEER_TLS_ROOTCERT_FILE=/etc/hyperledger/fabric/tls/ca.crt
+      - CORE_PEER_ID=peer0.regulator.insurechain.com
+      - CORE_PEER_ADDRESS=peer0.regulator.insurechain.com:10051
+      - CORE_PEER_LISTENADDRESS=0.0.0.0:10051
+      - CORE_PEER_CHAINCODEADDRESS=peer0.regulator.insurechain.com:10052
+      - CORE_PEER_CHAINCODELISTENADDRESS=0.0.0.0:10052
+      - CORE_PEER_GOSSIP_USELEADERELECTION=false
+      - CORE_PEER_GOSSIP_ORGLEADER=true
+      - CORE_PEER_GOSSIP_BOOTSTRAP=peer0.regulator.insurechain.com:10051
+      - CORE_PEER_GOSSIP_EXTERNALENDPOINT=peer0.regulator.insurechain.com:10051
+      - CORE_PEER_GOSSIP_PUBLISHSTATEINFOINTERVAL=1s
+      - CORE_PEER_GOSSIP_RECONNECTINTERVAL=2s
+      - CORE_PEER_LOCALMSPID=RegulatorMSP
+      - CORE_PEER_MSPCONFIGPATH=/etc/hyperledger/fabric/msp
+      - CORE_PEER_GATEWAY_ENABLED=true
+      - CORE_OPERATIONS_LISTENADDRESS=0.0.0.0:9447
+      - CORE_METRICS_PROVIDER=prometheus
+      - CORE_CHAINCODE_EXECUTETIMEOUT=300s
+    volumes:
+      - ../peercfg:/etc/hyperledger/peercfg
+      - ${DOCKER_SOCK:-/var/run/docker.sock}:/host/var/run/docker.sock
+      - ../organizations/peerOrganizations/regulator.insurechain.com/peers/peer0.regulator.insurechain.com:/etc/hyperledger/fabric
+      - peer0.regulator.insurechain.com:/var/hyperledger/production
+    working_dir: /root
+    command: peer node start
+    ports:
+      - "10051:10051"
+      - "9447:9447"
+    networks:
+      - insurechain

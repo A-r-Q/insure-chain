@@ -1,0 +1,195 @@
+# InsureChain Channel Configuration (Fabric 2.5.12, Raft, 4 Physical Orgs + AnchorPeers)
+# Matches doc/规范/架构.md (v1.1)
+
+---
+Organizations:
+  - &OrdererOrg
+    Name: OrdererOrg
+    ID: OrdererMSP
+    MSPDir: ../organizations/ordererOrganizations/insurechain.com/msp
+    Policies:
+      Readers:
+        Type: Signature
+        Rule: "OR('OrdererMSP.member')"
+      Writers:
+        Type: Signature
+        Rule: "OR('OrdererMSP.member')"
+      Admins:
+        Type: Signature
+        Rule: "OR('OrdererMSP.admin')"
+    OrdererEndpoints:
+      - orderer.insurechain.com:7050
+
+  - &Hospital
+    Name: HospitalMSP
+    ID: HospitalMSP
+    MSPDir: ../organizations/peerOrganizations/hospital.insurechain.com/msp
+    Policies:
+      Readers:
+        Type: Signature
+        Rule: "OR('HospitalMSP.admin', 'HospitalMSP.peer', 'HospitalMSP.client')"
+      Writers:
+        Type: Signature
+        Rule: "OR('HospitalMSP.admin', 'HospitalMSP.client')"
+      Admins:
+        Type: Signature
+        Rule: "OR('HospitalMSP.admin')"
+      Endorsement:
+        Type: Signature
+        Rule: "OR('HospitalMSP.peer')"
+    AnchorPeers:
+      - Host: peer0.hospital.insurechain.com
+        Port: 7051
+
+  - &InsurerA
+    Name: InsurerAMSP
+    ID: InsurerAMSP
+    MSPDir: ../organizations/peerOrganizations/insurera.insurechain.com/msp
+    Policies:
+      Readers:
+        Type: Signature
+        Rule: "OR('InsurerAMSP.admin', 'InsurerAMSP.peer', 'InsurerAMSP.client')"
+      Writers:
+        Type: Signature
+        Rule: "OR('InsurerAMSP.admin', 'InsurerAMSP.client')"
+      Admins:
+        Type: Signature
+        Rule: "OR('InsurerAMSP.admin')"
+      Endorsement:
+        Type: Signature
+        Rule: "OR('InsurerAMSP.peer')"
+    AnchorPeers:
+      - Host: peer0.insurera.insurechain.com
+        Port: 8051
+
+  - &InsurerB
+    Name: InsurerBMSP
+    ID: InsurerBMSP
+    MSPDir: ../organizations/peerOrganizations/insurerb.insurechain.com/msp
+    Policies:
+      Readers:
+        Type: Signature
+        Rule: "OR('InsurerBMSP.admin', 'InsurerBMSP.peer', 'InsurerBMSP.client')"
+      Writers:
+        Type: Signature
+        Rule: "OR('InsurerBMSP.admin', 'InsurerBMSP.client')"
+      Admins:
+        Type: Signature
+        Rule: "OR('InsurerBMSP.admin')"
+      Endorsement:
+        Type: Signature
+        Rule: "OR('InsurerBMSP.peer')"
+    AnchorPeers:
+      - Host: peer0.insurerb.insurechain.com
+        Port: 9051
+
+  - &Regulator
+    Name: RegulatorMSP
+    ID: RegulatorMSP
+    MSPDir: ../organizations/peerOrganizations/regulator.insurechain.com/msp
+    Policies:
+      Readers:
+        Type: Signature
+        Rule: "OR('RegulatorMSP.admin', 'RegulatorMSP.peer', 'RegulatorMSP.client')"
+      Writers:
+        Type: Signature
+        Rule: "OR('RegulatorMSP.admin', 'RegulatorMSP.client')"
+      Admins:
+        Type: Signature
+        Rule: "OR('RegulatorMSP.admin')"
+      Endorsement:
+        Type: Signature
+        Rule: "OR('RegulatorMSP.peer')"
+    AnchorPeers:
+      - Host: peer0.regulator.insurechain.com
+        Port: 10051
+
+Capabilities:
+  Channel: &ChannelCapabilities
+    V2_0: true
+  Orderer: &OrdererCapabilities
+    V2_0: true
+  Application: &ApplicationCapabilities
+    V2_5: true
+
+Application: &ApplicationDefaults
+  Organizations:
+  Policies:
+    Readers:
+      Type: ImplicitMeta
+      Rule: "ANY Readers"
+    Writers:
+      Type: ImplicitMeta
+      Rule: "ANY Writers"
+    Admins:
+      Type: ImplicitMeta
+      Rule: "MAJORITY Admins"
+    LifecycleEndorsement:
+      Type: ImplicitMeta
+      Rule: "MAJORITY Endorsement"
+    Endorsement:
+      Type: ImplicitMeta
+      Rule: "MAJORITY Endorsement"
+  Capabilities:
+    <<: *ApplicationCapabilities
+
+Orderer: &OrdererDefaults
+  Addresses:
+    - orderer.insurechain.com:7050
+  BatchTimeout: 1s
+  BatchSize:
+    MaxMessageCount: 10
+    AbsoluteMaxBytes: 99 MB
+    PreferredMaxBytes: 512 KB
+  Organizations:
+  Policies:
+    Readers:
+      Type: ImplicitMeta
+      Rule: "ANY Readers"
+    Writers:
+      Type: ImplicitMeta
+      Rule: "ANY Writers"
+    Admins:
+      Type: ImplicitMeta
+      Rule: "MAJORITY Admins"
+    BlockValidation:
+      Type: ImplicitMeta
+      Rule: "ANY Writers"
+
+Channel: &ChannelDefaults
+  Policies:
+    Readers:
+      Type: ImplicitMeta
+      Rule: "ANY Readers"
+    Writers:
+      Type: ImplicitMeta
+      Rule: "ANY Writers"
+    Admins:
+      Type: ImplicitMeta
+      Rule: "MAJORITY Admins"
+  Capabilities:
+    <<: *ChannelCapabilities
+
+Profiles:
+  ClaimsChannelGenesis:
+    <<: *ChannelDefaults
+    Orderer:
+      <<: *OrdererDefaults
+      OrdererType: etcdraft
+      EtcdRaft:
+        Consenters:
+          - Host: orderer.insurechain.com
+            Port: 7050
+            ClientTLSCert: ../organizations/ordererOrganizations/insurechain.com/orderers/orderer.insurechain.com/tls/server.crt
+            ServerTLSCert: ../organizations/ordererOrganizations/insurechain.com/orderers/orderer.insurechain.com/tls/server.crt
+      Organizations:
+        - *OrdererOrg
+      Capabilities: *OrdererCapabilities
+    Application:
+      <<: *ApplicationDefaults
+      Organizations:
+        - *Hospital
+        - *InsurerA
+        - *InsurerB
+        - *Regulator
+      Capabilities: *ApplicationCapabilities

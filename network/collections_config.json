@@ -1,0 +1,47 @@
+[
+  {
+    "name": "pdc_hosp_only",
+    "policy": "OR('HospitalMSP.member')",
+    "requiredPeerCount": 0,
+    "maxPeerCount": 1,
+    "blockToLive": 0,
+    "memberOnlyRead": true,
+    "memberOnlyWrite": true
+  },
+  {
+    "name": "pdc_hosp_insA",
+    "policy": "OR('HospitalMSP.member', 'InsurerAMSP.member')",
+    "requiredPeerCount": 1,
+    "maxPeerCount": 2,
+    "blockToLive": 0,
+    "memberOnlyRead": true,
+    "memberOnlyWrite": true
+  },
+  {
+    "name": "pdc_hosp_insB",
+    "policy": "OR('HospitalMSP.member', 'InsurerBMSP.member')",
+    "requiredPeerCount": 1,
+    "maxPeerCount": 2,
+    "blockToLive": 0,
+    "memberOnlyRead": true,
+    "memberOnlyWrite": true
+  },
+  {
+    "name": "pdc_insA_reg",
+    "policy": "OR('InsurerAMSP.member', 'RegulatorMSP.member')",
+    "requiredPeerCount": 1,
+    "maxPeerCount": 2,
+    "blockToLive": 0,
+    "memberOnlyRead": true,
+    "memberOnlyWrite": true
+  },
+  {
+    "name": "pdc_insB_reg",
+    "policy": "OR('InsurerBMSP.member', 'RegulatorMSP.member')",
+    "requiredPeerCount": 1,
+    "maxPeerCount": 2,
+    "blockToLive": 0,
+    "memberOnlyRead": true,
+    "memberOnlyWrite": true
+  }
+]
