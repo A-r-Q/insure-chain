@@ -1,0 +1,30 @@
+{
+  "name": "insurechain-backend",
+  "version": "1.0.0",
+  "description": "InsureChain Backend Gateway (Express + TypeScript + Fabric 2.5 Gateway SDK + Node.js native SQLite)",
+  "main": "dist/index.js",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "start": "tsx src/index.ts",
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "test:e2e": "tsx scripts/e2e-api-test.ts",
+    "seed:demo": "tsx scripts/seed-demo-chain.ts"
+  },
+  "dependencies": {
+    "@grpc/grpc-js": "^1.12.2",
+    "@hyperledger/fabric-gateway": "^1.7.1",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "json-stringify-deterministic": "^1.0.0",
+    "sort-keys-recursive": "^2.1.0"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.17",
+    "@types/express": "^5.0.0",
+    "@types/node": "^22.15.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  }
+}
