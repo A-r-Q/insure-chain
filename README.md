@@ -18,14 +18,7 @@ InsureChain 基于 **Hyperledger Fabric 2.5.12 四物理组织联盟链（`Hospi
 
 ---
 
-## 2. 项目成员与分工
-
-- **徐子皓**：4 组织 Fabric 网络搭建、智能合约与 ZKP 密码学模块、后端 Gateway 与核心业务服务
-- **汪祺睿**：系统文档、测试用例设计
-
----
-
-## 3. 技术栈总览
+## 2. 技术栈总览
 
 | 层级 | 技术选型 | 运行位置 |
 | :--- | :--- | :--- |
@@ -36,7 +29,7 @@ InsureChain 基于 **Hyperledger Fabric 2.5.12 四物理组织联盟链（`Hospi
 
 ---
 
-## 4. 仓库目录结构
+## 3. 仓库目录结构
 
 ```text
 insure-chain/
@@ -53,16 +46,16 @@ insure-chain/
 
 ---
 
-## 5. 快速启动与自动化测试
+## 4. 快速启动与自动化测试
 
-### 5.1 启动 4 组织 Fabric 联盟链（WSL2 Ubuntu 22.04）
+### 4.1 启动 4 组织 Fabric 联盟链（WSL2 Ubuntu 22.04）
 ```bash
 cd /mnt/c/Users/<user>/Desktop/qukuailian/insure-chain/network/scripts
 ./network.sh up
 ./deployCC.sh
 ```
 
-### 5.2 安装依赖并启动后端与前端（Windows PowerShell）
+### 4.2 安装依赖并启动后端与前端（Windows PowerShell）
 ```powershell
 # 后端 (:3000)
 cd backend
@@ -76,7 +69,7 @@ npm run dev
 ```
 或直接运行根目录一键启动脚本：`.\scripts\start-dev.ps1`。
 
-### 5.3 运行自动化验证套件
+### 4.3 运行自动化验证套件
 ```powershell
 # 1. 智能合约与 Pedersen ZKP 单元测试（11/11 PASS）
 cd chaincode; npm test
