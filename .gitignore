@@ -1,0 +1,38 @@
+# Dependencies
+node_modules/
+
+# Environment secrets
+.env
+backend/.env
+frontend/.env.local
+
+# Generated Fabric crypto & channel artifacts
+network/organizations/
+network/channel-artifacts/
+*.tar.gz
+
+# SQLite local runtime databases & AES-GCM runtime evidence ciphertexts
+backend/data/*.db
+backend/data/*.db-shm
+backend/data/*.db-wal
+backend/data/evidence/
+
+# Build outputs
+backend/dist/
+frontend/dist/
+coverage/
+
+# OS & IDE
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.log
+
+# Internal AI workspace contract & non-core / binary docs
+AGENTS.md
+*.docx
+*.pptx
+doc/*
+!doc/规范/
+!doc/契约/
